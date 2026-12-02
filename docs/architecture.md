@@ -1,6 +1,6 @@
 ## Architecture
 
-IncidentInsight は **ASP.NET Core 8 MVC + EF Core** で構築された、医療インシデント管理システムです。
+IncidentInsight は **ASP.NET Core 10 MVC + EF Core** で構築された、医療インシデント管理システムです。
 
 ### 構成要素（ディレクトリ）
 
@@ -16,7 +16,7 @@ IncidentInsight は **ASP.NET Core 8 MVC + EF Core** で構築された、医療
 flowchart TB
     Browser["ブラウザ<br/>Bootstrap 5 + Chart.js 4"]
 
-    subgraph Web["ASP.NET Core 8 MVC"]
+    subgraph Web["ASP.NET Core 10 MVC"]
         direction TB
         Controllers["Controllers<br/>Home / Incidents<br/>CauseAnalyses / IncidentMeasures<br/>PreventiveMeasures / Analytics / Account"]
         Services["Services<br/>RecurrenceService / IClock"]

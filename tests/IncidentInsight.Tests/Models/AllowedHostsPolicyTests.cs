@@ -150,7 +150,7 @@ public class AllowedHostsPolicyTests
     [InlineData(" ; ", " | ")]
     // <b>正規化できない綴りはここに載せない。</b> 突き合わせる値そのものが作れない以上
     // 「空白のせいで一致しない」とは言えず、この綴りは IsPermissive 側が
-    // UnparsableEntry 専用の文面（症状は全拒否ではなく毎リクエストの例外）で拾う。
+    // UnparsableEntry 専用の文面（症状は全拒否ではなく起動時の例外）で拾う。
     // 両方で鳴らすと、同じ項目について原因の違う 2 本が出て取り違えのもとになる
     [InlineData("0.0.0.0\t", "")]
 

@@ -3,7 +3,7 @@
 # 既定は SQLite プロバイダでの動作確認用。本番 (SQL Server / PostgreSQL) に切り替える際は
 # CLAUDE.md のマイグレーション再生成手順に従い、Database__Provider と ConnectionStrings__DefaultConnection を環境変数で上書きする。
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
 WORKDIR /src
 
 # TypeScript をコンパイルするために Node/npm を build ステージへ持ち込む。
@@ -19,7 +19,8 @@ WORKDIR /src
 # .github/workflows/ci.yml の build-and-test は本行から major を読み出して setup-node に渡すため、
 # ここを上げれば CI も追随する (両方に数字を直書きして片方だけ更新される事故を防ぐ)。
 # タグの書式 node:<major>-... を変える場合は、読み出し側のステップも合わせて更新すること。
-# sdk:8.0 は Debian 12 (bookworm) ベースなので、glibc を揃えるため node も bookworm 系を使う。
+# SDK は Ubuntu 24.04 (noble)。Debian bookworm の Node/npm が SDK イメージ内で動くことは
+# npm ci と TypeScript 成果物を確認する Docker CI で検証する。
 COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 # npm / npx は node_modules 内の CLI スクリプトへのシンボリックリンクとして提供される。
@@ -27,7 +28,7 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 # Restore を先に走らせるために csproj だけ先にコピーしてレイヤキャッシュを効かせる。
-COPY IncidentInsight.sln .
+COPY global.json IncidentInsight.sln ./
 COPY src/IncidentInsight.Web/IncidentInsight.Web.csproj src/IncidentInsight.Web/
 COPY tests/IncidentInsight.Tests/IncidentInsight.Tests.csproj tests/IncidentInsight.Tests/
 # packages.lock.json も一緒にコピーする。これが無いと RestorePackagesWithLockFile=true により
@@ -53,7 +54,7 @@ RUN dotnet publish src/IncidentInsight.Web/IncidentInsight.Web.csproj \
     --no-restore \
     /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS runtime
 WORKDIR /app
 
 # SQLite 既定構成では起動時に /app 直下へ DB ファイル (incident_insight.db) を作成するため、

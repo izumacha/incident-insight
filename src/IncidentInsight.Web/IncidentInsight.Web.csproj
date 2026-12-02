@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>ae0075a8-3d89-4d1a-9923-1129cd4054e6</UserSecretsId>
@@ -11,13 +11,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.31" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.20">
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.20" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.20" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
     <!-- 【Microsoft.Data.SqlClient をここにピンしない】SQL Server プロバイダの実体である
          ADO.NET ドライバは、上の Microsoft.EntityFrameworkCore.SqlServer が宣言する版へ
          推移的に解決させる。動作保証があるのはプロバイダが宣言した版に対してだけで、
@@ -33,17 +33,17 @@
          「解決版のメジャー == EF の宣言のメジャー」を見る（宣言側も解決側もロックファイルから
          読むのでピンの有無に依存しない）。撤去で不要になったのは「床値の後退」と「直接参照の維持」
          を見ていた 2 つと、dependabot.yml の major 保留。
-         【5.1.x にセキュリティ修正が出たときの取り込み方】推移依存なので Dependabot は直接の
+         【SqlClient にセキュリティ修正が出たときの取り込み方】推移依存なので Dependabot は直接の
          更新を提案できず、唯一の経路は「推移依存を上げるついでに直接参照へ昇格させる PR」で、
          それは ProductionDirectDependencyTests が落とす。取り込むときは直接参照を戻すと同時に
          同テストの理由付きの表へ登録する（登録の 1 行がレビューに現れるのが狙い）。その際は
          「ピンの値を EF の宣言版以上・現ピン未満へ下げると検査が素通りする」穴
          （CLAUDE.md §3 に記録）も一緒に戻ってくることを承知のうえで決める。
          【メジャーを上げたいとき】そのメジャーを宣言する版の
-         Microsoft.EntityFrameworkCore.SqlServer へ同じ変更セットで上げる。EF Core 9.0.x は
-         9.0.20 が最後なので、実際には EF Core 10＝net10.0 移行と束ねる話になる。 -->
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="8.0.31" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+         Microsoft.EntityFrameworkCore.SqlServer へ同じ変更セットで上げる。EF Core の
+         メジャー更新では、対応する .NET と全プロバイダも合わせて確認する。 -->
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
   </ItemGroup>
 
   <!-- TypeScript ソースを追跡対象として MSBuild に登録 (主にエディタ統合と Inputs/Outputs 用) -->

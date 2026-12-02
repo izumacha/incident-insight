@@ -772,16 +772,12 @@ public class HostFilteringShortCircuitTests
     // ——つまり「絞れている」とは言えないので、判定は警告する側へ倒してある。
     // この実測を固定しておかないと、docstring の主張を支えるものが何も無くなる。
     [Fact]
-    public async Task AllowedHostsThatCannotBeNormalized_MakeTheFrameworkThrow()
+    public void AllowedHostsThatCannotBeNormalized_PreventHostStartup()
     {
         // ホスト名として正規化できない綴り(末尾にタブ)でアプリを起動する
         using var fixture = new AllowedHostsFixture("0.0.0.0\t");
-        // リダイレクトを追わないクライアントを受け取る
-        var client = fixture.CreateNonRedirectingClient();
-
-        // 許可リストの正規化そのものが失敗するので、応答に至らず例外になる
-        var error = await Assert.ThrowsAsync<ArgumentException>(
-            () => SendWithHostAsync(client, RejectedHost));
+        // ASP.NET Core 10 は初回リクエストではなくミドルウェアの構築時に正規化する。
+        var error = Assert.Throws<ArgumentException>(() => fixture.CreateNonRedirectingClient());
 
         // 失敗の出どころがホスト名の正規化であること(別の理由で落ちても緑にしない)
         Assert.Contains("IDN", error.Message, StringComparison.Ordinal);
@@ -803,9 +799,8 @@ public class HostFilteringShortCircuitTests
         // 正規化できない項目が<b>ワイルドカードより前</b>にある並び
         using (var fixture = new AllowedHostsFixture($"{UnparsableHost};0.0.0.0"))
         {
-            // 先に正規化されて失敗するので、応答に至らず例外になる
-            var error = await Assert.ThrowsAsync<ArgumentException>(
-                () => SendWithHostAsync(fixture.CreateNonRedirectingClient(), RejectedHost));
+            // ワイルドカードに達する前に正規化が失敗し、ホストは起動しない。
+            var error = Assert.Throws<ArgumentException>(() => fixture.CreateNonRedirectingClient());
 
             // <b>出どころがホスト名の正規化であることまで見る。</b> 型だけだと、
             // 起動や設定バインドが別の理由で投げても緑になり、

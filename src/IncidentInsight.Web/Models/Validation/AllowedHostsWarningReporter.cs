@@ -277,7 +277,7 @@ public sealed class AllowedHostsWarningReporter(
         // この数字だけが古くなる)、以前はどれでも「'*' か '[::]' か '0.0.0.0' を消せ」と
         // 出していた ——値にワイルドカードが 1 つも無い綴り("0.0\t.0.0" のように途中へ
         // 制御文字が紛れた形)では、<b>存在しないものを探させる案内</b>になり、
-        // しかも実際の症状(実測では毎リクエストが例外)とも噛み合わない
+        // しかも実際の症状(ASP.NET Core 10 では起動時に例外)とも噛み合わない
         var reason = AllowedHostsPolicy.ClassifyPermissive(allowedHosts);
 
         // 警告に値するかの判断も AllowedHostsPolicy に持たせる ——ここで
