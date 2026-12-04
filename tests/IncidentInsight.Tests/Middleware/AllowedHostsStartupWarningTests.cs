@@ -238,19 +238,29 @@ public class AllowedHostsStartupWarningTests
     [Theory]
     // CR / LF —— テンプレート展開やコピー & ペーストで自然に生まれる形。
     // 制御文字は正規化に失敗するので、1 本目（全許可）の警告が出る経路に入る
-    [InlineData("incident.example.test;0.0\r\n.0.0")]
+    [InlineData("incident.example.test;0.0\r\n.0.0", true)]
     // NEL（U+0085）—— char.IsControl が true の行区切り。下の 2 つとの対照として置く。
     // <b>ワイルドカードを先に置いて 1 本目の警告を確実に出す</b> ——この経路が
     // 「正規化に失敗するか」に依存していると、可視化とは関係のない理由でケースが死ぬ
-    [InlineData("*;a\u0085b")]
+    [InlineData("*;a\u0085b", false)]
     // <b>本命。</b> U+2028 / U+2029 は char.IsControl が false なので、
     // 条件を「制御文字か」にしていると生のままログへ載る（issue #263）
-    [InlineData("*;a\u2028b")]
-    [InlineData("*;a\u2029b")]
-    public void LineSeparatorsInTheValue_DoNotSplitTheWarningAcrossLogRecords(string allowedHosts)
+    [InlineData("*;a\u2028b", false)]
+    [InlineData("*;a\u2029b", false)]
+    public void LineSeparatorsInTheValue_DoNotSplitTheWarningAcrossLogRecords(
+        string allowedHosts, bool startupFails)
     {
-        // その設定で起動する
-        using var fixture = new WarningCapturingFixture(allowedHosts);
+        using var fixture = new WarningCapturingFixture(allowedHosts, deferStartup: true);
+        if (startupFails)
+        {
+            // ASP.NET Core 10 では起動が失敗しても、その直前に出る警告を検査する。
+            var error = Assert.Throws<ArgumentException>(fixture.Start);
+            Assert.Contains("IDN", error.Message, StringComparison.Ordinal);
+        }
+        else
+        {
+            fixture.Start();
+        }
 
         // 1 本目が出ること（出ていないと、以降の検査が「無いものを見て緑」になる）
         var warning = Assert.Single(fixture.Warnings, w => w.Contains(PermissiveWarningMarker));
@@ -788,10 +798,12 @@ public class AllowedHostsStartupWarningTests
         /// 変更トークンの発火（<c>CancellationTokenSource.Cancel()</c>）が呼び出し元へ
         /// 投げ直すので、<b>設定ファイルに触れただけでプロセスが落ちる</b>。
         /// </param>
+        /// <param name="deferStartup">起動に失敗するケースで、起動前にフィクスチャを確保する。</param>
         public WarningCapturingFixture(
             string? allowedHosts,
             string environmentName = "Staging",
-            Func<string, bool>? failLoggingWhen = null)
+            Func<string, bool>? failLoggingWhen = null,
+            bool deferStartup = false)
             // <b>溜め込み先と設定ソースはインスタンスごとに作り、ここから配る。</b>
             // 基底のコンストラクタ引数はインスタンスのフィールドを参照できないので、
             // 以前は static なキューを共有していた ——ところがホストは Dispose() まで
@@ -805,7 +817,8 @@ public class AllowedHostsStartupWarningTests
                 new ReloadableSettingsSource(allowedHosts),
                 new ConcurrentQueue<string>(),
                 environmentName,
-                failLoggingWhen)
+                failLoggingWhen,
+                deferStartup)
         {
         }
 
@@ -814,11 +827,13 @@ public class AllowedHostsStartupWarningTests
         /// <param name="captured">このインスタンス専用の溜め込み先。</param>
         /// <param name="environmentName">起動する環境名。</param>
         /// <param name="failLoggingWhen">ログの出力先を落とす判定（<c>null</c> なら落とさない）。</param>
+        /// <param name="deferStartup">起動を呼び出し側へ任せるか。</param>
         private WarningCapturingFixture(
             ReloadableSettingsSource settings,
             ConcurrentQueue<string> captured,
             string environmentName,
-            Func<string, bool>? failLoggingWhen)
+            Func<string, bool>? failLoggingWhen,
+            bool deferStartup)
             : base(
                 "ii-hostwarn",
                 // 起動時の値は差し替え可能なソース側が持つので、ここでは何も固定しない
@@ -845,8 +860,11 @@ public class AllowedHostsStartupWarningTests
             // <b>アプリの起動をここで強制する。</b> WebApplicationFactory は遅延生成で、
             // Services / CreateClient に触れるまでパイプラインを組み立てない ——
             // 触れずに溜め込み先を読むと、まだ何も出ていないので必ず空になる（実測）
-            _ = Factory.Services;
+            if (!deferStartup) Start();
         }
+
+        /// <summary>ホストを起動し、起動時の警告を捕捉する。</summary>
+        public void Start() => _ = Factory.Services;
 
         /// <summary>起動時と、その後の再読み込みで出た警告（出た順）。</summary>
         public IReadOnlyList<string> Warnings => [.. _captured];

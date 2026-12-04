@@ -1,6 +1,6 @@
 #!/bin/bash
 # Claude Code on the web 用の SessionStart フック。
-# 目的: リモートのエフェメラルなコンテナに .NET 8 SDK と npm 依存を入れ、
+# 目的: リモートのエフェメラルなコンテナに .NET 10 SDK と npm 依存を入れ、
 #       dotnet build / dotnet test / tsc が即座に動く状態にする。
 set -euo pipefail
 
@@ -40,19 +40,19 @@ as_root() {
     fi
 }
 
-# --- .NET 8 SDK の用意 ---------------------------------------------------
+# --- .NET 10 SDK の用意 ---------------------------------------------------
 # 公式インストーラ (dot.net / builds.dotnet.microsoft.com) は組織のegress
 # ポリシーでブロックされるため使えない。Ubuntu 24.04 の apt リポジトリが
-# .NET 8 を同梱しているので、そちらからインストールする。
-if command -v dotnet >/dev/null 2>&1; then
-    # すでに dotnet がある（コンテナキャッシュがヒットした）場合はスキップ。
+# .NET 10 を同梱しているので、そちらからインストールする。
+if command -v dotnet >/dev/null 2>&1 && dotnet --version >/dev/null 2>&1; then
+    # global.json が選べる .NET 10 SDK が既にある場合はスキップ。
     log "dotnet は既にインストール済み: $(dotnet --version)"
 else
-    log ".NET 8 SDK を apt からインストールします..."
+    log ".NET 10 SDK を apt からインストールします..."
     # パッケージ一覧を更新（ブロックされた PPA の失敗は警告どまりで無視される）。
     as_root apt-get update -qq || true
-    # .NET 8 SDK 本体を非対話モードでインストールする。
-    DEBIAN_FRONTEND=noninteractive as_root apt-get install -y dotnet-sdk-8.0
+    # .NET 10 SDK 本体を非対話モードでインストールする。
+    DEBIAN_FRONTEND=noninteractive as_root apt-get install -y dotnet-sdk-10.0
     # インストール結果を確認のため表示する。
     log "dotnet をインストールしました: $(dotnet --version)"
 fi

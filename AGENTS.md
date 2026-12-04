@@ -4,7 +4,7 @@
 
 ### Service overview
 
-IncidentInsight is a self-contained ASP.NET Core 8 MVC monolith with an embedded SQLite database. No external services (Docker, databases, message queues) are required for local development.
+IncidentInsight is a self-contained ASP.NET Core 10 MVC monolith with an embedded SQLite database. No external services (Docker, databases, message queues) are required for local development.
 
 ### Running the application
 

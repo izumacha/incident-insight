@@ -100,7 +100,7 @@ public static class AllowedHostsPolicy
     /// ワイルドカードの話しかできなくなる ——
     /// <c>"0.0\t.0.0"</c>（途中に制御文字が紛れた綴り）で運用者が受け取るのは
     /// 「'*' か '[::]' か '0.0.0.0' を消せ」という、<b>自分の設定に存在しないものを
-    /// 指す案内</b>で、実際の症状（実測では毎リクエストが例外）とも噛み合わない。
+    /// 指す案内</b>で、実際の症状（ASP.NET Core 10 ではミドルウェアの構築時に例外）とも噛み合わない。
     /// <b>「どの制御文字が IDNA を壊すか」を言い当てる必要は無い</b> ——
     /// <see cref="TryNormalizeEntry"/> が<b>同じ正規化を実際に通して</b>答えを既に持っており、
     /// 畳まずに運べば済む。以前この境界を「機械的には言い当てられない」と書いていたのは誤りで、
@@ -1821,8 +1821,8 @@ public static class AllowedHostsPolicy
             PermissiveReason.UnparsableEntry =>
                 "One entry cannot be parsed as a hostname (a stray control or full-width "
                 + "character, for example). There may be no wildcard in the list at all: "
-                + "the framework currently fails to normalise that entry and errors on every "
-                + "request instead, so this is reported as 'not narrowed down' either way.",
+                + "the framework fails to normalise that entry when constructing the host-filtering "
+                + "middleware, which can prevent the application from starting.",
 
             // 「絞れている」ときと、分類が増えたのに足し忘れたとき。
             // どちらも原因を名指しせず、値そのものを見てもらう（上記のとおり fail-closed）

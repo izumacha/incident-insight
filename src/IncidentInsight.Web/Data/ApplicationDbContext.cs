@@ -29,6 +29,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     // 監査ログテーブルへのアクセスプロパティ
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+
+        // IClock と datetime-local フォームは JST の壁時計時刻を扱う。
+        // 日付・月別の SQL 集計でも同じ暦を使えるよう PostgreSQL の列型を合わせる。
+        if (Database.IsNpgsql())
+            configurationBuilder.Properties<DateTime>().HaveColumnType("timestamp without time zone");
+    }
+
     // モデル構成(リレーション・インデックス・enum 変換)を定義する
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

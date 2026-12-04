@@ -1,6 +1,6 @@
 # IncidentInsight — 医療インシデント管理システム
 
-ASP.NET Core 8 MVC + SQLite による医療インシデントの報告・原因分析・再発防止策管理ツール。  
+ASP.NET Core 10 MVC + SQLite による医療インシデントの報告・原因分析・再発防止策管理ツール。\
 なぜなぜ分析（5 Whys）から対策の有効性評価まで、PDCA サイクルを一貫して管理します。
 
 ---
@@ -75,7 +75,7 @@ flowchart LR
 
 | 要素 | 採用技術 |
 |------|---------|
-| バックエンド | ASP.NET Core 8.0 MVC + EF Core 9 |
+| バックエンド | ASP.NET Core 10 MVC + EF Core 10 |
 | データベース | SQLite（開発デフォルト）/ SQL Server / PostgreSQL 対応（ランタイム切替） |
 | フロントエンド | Bootstrap 5 + Bootstrap Icons + Chart.js 4（CDN） |
 | バリデーション | jQuery Validation Unobtrusive（クライアント側）+ DataAnnotations（サーバー側） |
@@ -92,7 +92,7 @@ flowchart LR
 
 ### 前提条件
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 ### ローカル起動（SQLite）
 
@@ -161,6 +161,8 @@ export ConnectionStrings__DefaultConnection="Host=db.example.com;Database=incide
 ```
 
 > ⚠️ **マイグレーションはプロバイダ依存**です。リポジトリ同梱のマイグレーションは SQLite 用のため、SQL Server / PostgreSQL に切り替える際は `src/IncidentInsight.Web/Migrations/` を削除して、対象プロバイダで `dotnet ef migrations add InitialCreate` を再実行してください（詳細は `CLAUDE.md` 参照）。
+
+既存の PostgreSQL DB を更新するときは、その配備で使った PostgreSQL 用のマイグレーションとモデルスナップショットを引き継ぎ、差分を生成してください。業務日時は JST の現地時刻として `timestamp without time zone` に保存します。旧列が `timestamp with time zone` の場合は、生成したマイグレーションの `Up` と `Down` の先頭に `migrationBuilder.Sql("SET LOCAL TIME ZONE 'Asia/Tokyo'");` を追加してから適用してください。これにより、型変更時の変換に配備先ごとのセッションタイムゾーンが影響しません。
 
 ---
 
