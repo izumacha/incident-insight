@@ -162,6 +162,8 @@ export ConnectionStrings__DefaultConnection="Host=db.example.com;Database=incide
 
 > ⚠️ **マイグレーションはプロバイダ依存**です。リポジトリ同梱のマイグレーションは SQLite 用のため、SQL Server / PostgreSQL に切り替える際は `src/IncidentInsight.Web/Migrations/` を削除して、対象プロバイダで `dotnet ef migrations add InitialCreate` を再実行してください（詳細は `CLAUDE.md` 参照）。
 
+既存の PostgreSQL DB を更新するときは、その配備で使った PostgreSQL 用のマイグレーションとモデルスナップショットを引き継ぎ、差分を生成してください。業務日時は JST の現地時刻として `timestamp without time zone` に保存します。旧列が `timestamp with time zone` の場合は、生成したマイグレーションの `Up` と `Down` の先頭に `migrationBuilder.Sql("SET LOCAL TIME ZONE 'Asia/Tokyo'");` を追加してから適用してください。これにより、型変更時の変換に配備先ごとのセッションタイムゾーンが影響しません。
+
 ---
 
 ## 本番デプロイ
